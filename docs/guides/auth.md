@@ -152,7 +152,7 @@ For mTLS, the cert's CN typically maps to the NATS user, so the broker doesn't n
 
 ## Post-quantum cryptography
 
-- **TLS key exchange: nothing to configure.** On a Node.js built with OpenSSL 3.5 or later (`node -p process.versions.openssl`; current Node 22, 24 and 26 releases), a TLS 1.3 connection to nats-server 2.15.4 uses the hybrid `X25519MLKEM768` group. This protects recorded traffic from being decrypted later. Not checked on Bun or the WebSocket transport.
+- **TLS key exchange: on by default when both sides support it.** On a Node.js built with OpenSSL 3.5 or later (`node -p process.versions.openssl`; current Node 22, 24 and 26 releases), a TLS 1.3 connection to nats-server 2.15.4 with default TLS settings negotiates the hybrid `X25519MLKEM768` group, which protects recorded traffic from being decrypted later. Custom curve or group settings on either side, or a proxy that terminates TLS, can prevent it, so check the negotiated group (for example in a packet capture of the handshake) before relying on it. Not checked on Bun or the WebSocket transport.
 - **ML-DSA NKeys and JWTs: not supported yet.** nats-server 2.15.4 accepts them, but `@nats-io/*` 3.5 does not: a post-quantum seed (`SUPQ…`) fails with `invalid prefix byte`. Keep Ed25519 credentials, and do not remove Ed25519 from the server's `allowed_algorithms`.
 
 ## Startup JWT validation

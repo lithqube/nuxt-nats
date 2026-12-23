@@ -6,7 +6,8 @@ const PATTERNS: RegExp[] = [
   /-----BEGIN [A-Z ]+-----[\w+/=\s]+/g,
   /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g,
   // Ed25519 / X25519 seeds (`SUA…`) and post-quantum ones (`SUPQ2…`, nats-server 2.15.4+).
-  /\bS[A-Z](?:A|PQ)[A-Z2-7]{50,}\b/g,
+  // No \b: a seed glued to a word character (`<seed>_backup`) must still be caught.
+  /S[A-Z](?:A|PQ)[A-Z2-7]{50,}/g,
   /\buat_\w+/g,
   /\bst\.[\w.-]{20,}/g,
 ]

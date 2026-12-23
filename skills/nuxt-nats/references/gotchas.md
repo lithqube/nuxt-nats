@@ -34,11 +34,11 @@ A durable's config is **immutable**: changing `ackWait`, the filter or the deliv
 
 ## Consumer cap on NATS 2.15+
 
-A stream without its own `max_consumers` accepts 1,000 consumers by default from nats-server 2.15, existing streams included. Every open `useEphemeralConsumer()` request counts as one, so a busy SSE endpoint can hit `maximum consumers limit reached` (code 10026). `nats.streams` has no field for it: raise it with `useJetStreamManager().streams.update('ORDERS', { max_consumers: 5000 })`, or set `default_max_consumers` on the server.
+A stream without its own `max_consumers` accepts 1,000 consumers by default from nats-server 2.15, existing streams included. Every `useEphemeralConsumer()` request counts as one, and keeps counting for about 5 minutes after it stops (the client's inactive threshold), so about 3 requests per second can hit `maximum consumers limit reached` (code 10026). `nats.streams` has no field for it: raise it with `useJetStreamManager().streams.update('ORDERS', { max_consumers: 5000 })`, or set `default_max_consumers` on the server.
 
 ## Credentials
 
-- Use Ed25519 NKeys and JWTs. nats-server 2.15.4 also accepts post-quantum ML-DSA ones (`SUPQ...` seeds), but `@nats-io/*` 3.5 fails on them with `invalid prefix byte`. Post-quantum TLS key exchange is separate and needs no configuration on a Node built with OpenSSL 3.5+.
+- Use Ed25519 NKeys and JWTs. nats-server 2.15.4 also accepts post-quantum ML-DSA ones (`SUPQ...` seeds), but `@nats-io/*` 3.5 fails on them with `invalid prefix byte`. Post-quantum TLS key exchange is separate: Node built with OpenSSL 3.5+ and nats-server 2.15.4 negotiate it with default TLS settings, but custom curve settings can prevent it, so check the negotiated group before relying on it.
 - Anything set literally in `nuxt.config.ts` ships in `.output`. Use `NUXT_NATS_*` env vars or a credentials provider.
 - With a provider active, the static auth priority list does not apply, and `ignoreAuthErrorAbort` is set so repeated auth errors do not permanently close the client; the manager reconnects when creds change.
 - A JWT near expiry only logs a warning at boot. Monitor `/api/_nats/health` (`health.details: true` adds provider status) or use `onCredentialsError`.
