@@ -12,6 +12,7 @@ import { buildAuthOptions } from '../../src/runtime/server/utils/buildConnection
 import { CredentialManager } from '../../src/runtime/server/credentials/manager'
 import { infisicalProvider } from '../../src/runtime/server/credentials/providers/infisical'
 import { runRotate } from '../../src/runtime/cli/rotate'
+import { NATS_IMAGE } from './setup'
 
 interface JwtAuthTestContext {
   container: StartedTestContainer
@@ -83,7 +84,7 @@ resolver_preload: {
 }
 `
 
-  const container = await new GenericContainer('nats:2.10-alpine')
+  const container = await new GenericContainer(NATS_IMAGE)
     .withCopyContentToContainer([{ content: conf, target: '/etc/nats.conf' }])
     .withExposedPorts(4222)
     .withCommand(['-c', '/etc/nats.conf', '-DV'])

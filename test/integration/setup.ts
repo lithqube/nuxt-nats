@@ -5,6 +5,9 @@ import type { NatsConnection } from '@nats-io/nats-core'
 import type { JetStreamClient, JetStreamManager } from '@nats-io/jetstream'
 import { _setConnectionForTesting } from '../../src/runtime/server/plugins/_connection'
 
+/** Server under test. CI runs the oldest supported version and the current one. */
+export const NATS_IMAGE = process.env.NATS_IMAGE || 'nats:2.10-alpine'
+
 export interface NatsTestContext {
   container: StartedNatsContainer
   nc: NatsConnection
@@ -13,7 +16,7 @@ export interface NatsTestContext {
 }
 
 export async function startNats(): Promise<NatsTestContext> {
-  const container = await new NatsContainer('nats:2.10-alpine')
+  const container = await new NatsContainer(NATS_IMAGE)
     .withJetStream()
     .start()
 

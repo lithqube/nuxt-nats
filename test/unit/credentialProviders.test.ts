@@ -157,6 +157,12 @@ describe('redact', () => {
     expect(out).toContain('[redacted]')
   })
 
+  it('removes post-quantum (ML-DSA, X-Wing) seeds', () => {
+    for (const prefix of ['SUPQ2', 'SAPQ3', 'SOPQ5', 'SXPQW']) {
+      expect(redact(`bad seed ${prefix}${'A'.repeat(56)}`)).toBe('bad seed [redacted]')
+    }
+  })
+
   it('leaves ordinary text alone', () => {
     expect(redact('GET /api/v4/secrets returned HTTP 401')).toBe('GET /api/v4/secrets returned HTTP 401')
   })

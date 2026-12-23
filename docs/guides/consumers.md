@@ -117,7 +117,7 @@ If your handler calls `msg.ack()` but does not return (throws after ack), that i
 
 ## Dead-letter queue (DLQ)
 
-**NATS has no dead-letter queue.** Not in any released server, and not in 2.15-RC: there is
+**NATS has no dead-letter queue.** Not in any released server, and not in 2.15.4: there is
 no `dead_letter` field on a consumer and no ADR proposes one. When a message exhausts
 `max_deliver` the server discards it and publishes an advisory. Everything below is this
 module doing that work for you; `maxDeliver` on its own means "retry, then silently drop".
@@ -342,6 +342,14 @@ export default defineEventHandler(async (event) => {
 ```
 
 `handle.stop()` is idempotent — safe to call multiple times and from `onClosed`.
+
+**Each open request is one consumer on the stream.** From nats-server 2.15 a stream without its own `max_consumers` accepts 1,000 consumers by default, durables included; after that `useEphemeralConsumer()` rejects with `maximum consumers limit reached` (code 10026). This also applies to streams created before the upgrade. The `nats.streams` option has no field for it, so raise it on the live stream:
+
+```ts
+await useJetStreamManager().streams.update('ORDERS', { max_consumers: 5000 })
+```
+
+or set `default_max_consumers` in the server's JetStream `limits`.
 
 ## Ordered consumers (advanced)
 

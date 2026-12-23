@@ -272,7 +272,7 @@ on the same durable. Consumers still start only when `NUXT_NATS_WORKERS=true`.
 
 ### Dead-letter handling
 
-**NATS has no dead-letter queue.** Not in any released server, and not in 2.15-RC. When a
+**NATS has no dead-letter queue.** Not in any released server, and not in 2.15.4. When a
 message exhausts `max_deliver` the server drops it and publishes an advisory, and that
 advisory is the only signal you get.
 

@@ -5,7 +5,8 @@ const PATTERNS: RegExp[] = [
   // seed inside a creds block are caught by their own patterns.
   /-----BEGIN [A-Z ]+-----[\w+/=\s]+/g,
   /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g,
-  /\bS[A-Z]A[A-Z2-7]{50,}\b/g,
+  // Ed25519 / X25519 seeds (`SUA…`) and post-quantum ones (`SUPQ2…`, nats-server 2.15.4+).
+  /\bS[A-Z](?:A|PQ)[A-Z2-7]{50,}\b/g,
   /\buat_\w+/g,
   /\bst\.[\w.-]{20,}/g,
 ]

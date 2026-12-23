@@ -5,7 +5,7 @@ import { defineNatsConsumer } from './consumer'
 /**
  * Dead-letter handling for JetStream.
  *
- * NATS has no dead-letter queue. Not in any released server, and not in 2.15-RC:
+ * NATS has no dead-letter queue. Not in any released server, and not in 2.15.4:
  * `consumer.go` has no `dead_letter` field and there is no ADR proposing one. When a
  * message exhausts `max_deliver` the server drops it and publishes an advisory, and that
  * advisory is the only signal you get.
@@ -29,7 +29,7 @@ import { defineNatsConsumer } from './consumer'
  * is a second round trip, done here by default.
  */
 
-/** Subject filter for max-deliver advisories. Stable from server 2.10 through 2.15-RC. */
+/** Subject filter for max-deliver advisories. Stable from server 2.10 through 2.15.4. */
 export const ADVISORY_MAX_DELIVERIES = '$JS.EVENT.ADVISORY.CONSUMER.MAX_DELIVERIES.>'
 
 /** Subject filter for explicit termination advisories (msg.term()). */
