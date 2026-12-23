@@ -28,7 +28,7 @@ On a failure, read that step's log before changing anything.
 | coverage | `npm run test:coverage` | Floors on `src/runtime/server/credentials/**`, `src/runtime/synadia/**`, `src/runtime/cli/rotate.ts` |
 | prepack | `npm run prepack` | Builds `dist/`; `dist/runtime/cli/bin.js` must keep its shebang |
 | playground | `npm run dev:build` | Real Nuxt/Nitro build, exercises the virtual module `#nuxt-nats/credentials-provider` |
-| integration | `npm run test:integration` | Testcontainers NATS; one file at a time |
+| integration | `npm run test:integration` | Testcontainers NATS 2.10; one file at a time. CI also runs 2.15.4: `NATS_IMAGE=nats:2.15.4-alpine npm run test:integration` |
 | live | `npm run test:live` | Opt-in, against the user's Synadia Cloud account |
 
 ## Environment gotchas

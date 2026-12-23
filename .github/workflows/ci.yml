@@ -49,6 +49,9 @@ jobs:
 
   test-integration:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        nats-image: ['nats:2.10-alpine', 'nats:2.15.4-alpine']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,6 +61,8 @@ jobs:
       - run: npm ci
       - run: npm run dev:prepare
       - run: npm run test:integration
+        env:
+          NATS_IMAGE: ${{ matrix.nats-image }}
 
   coverage:
     runs-on: ubuntu-latest

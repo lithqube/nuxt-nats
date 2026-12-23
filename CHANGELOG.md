@@ -6,6 +6,25 @@ Versions are published to npm — pre-releases under the `beta` dist-tag startin
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- Log redaction now covers post-quantum NKey seeds (`SUPQ2…`, new in nats-server 2.15.4). Only the
+  Ed25519 / X25519 seed format was recognised.
+
+### Changed
+
+- CI runs the integration tests against NATS 2.15.4 as well as 2.10. `NATS_IMAGE` picks the server
+  image locally.
+
+### Documentation
+
+- `docs/guides/auth.md` covers post-quantum cryptography: hybrid TLS key exchange works, ML-DSA
+  credentials wait on nats.js.
+- The consumers guide covers the default limit of 1,000 consumers per stream in nats-server 2.15, which
+  `useEphemeralConsumer()` can reach. The Claude Code skill covers both topics.
+
 ## [0.1.0] — 2026-11-17
 
 ### Status

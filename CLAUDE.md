@@ -19,6 +19,9 @@ npx vitest run test/unit/consumer.test.ts
 # Integration tests (requires Docker — uses Testcontainers)
 npm run test:integration
 
+# Same, against another server version (default nats:2.10-alpine; CI runs 2.10 and 2.15.4)
+NATS_IMAGE=nats:2.15.4-alpine npm run test:integration
+
 # Single integration test file
 npx vitest run --config vitest.integration.config.ts test/integration/kv.test.ts
 
