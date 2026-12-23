@@ -12,6 +12,9 @@ Versions are published to npm — pre-releases under the `beta` dist-tag startin
 
 - Log redaction now covers post-quantum NKey seeds (`SUPQ2…`, new in nats-server 2.15.4). Only the
   Ed25519 / X25519 seed format was recognised.
+- `useEphemeralConsumer()` deletes its consumer from the server when it stops (match, timeout or
+  `stop()`). It used to stay for 5 minutes and count toward the stream's consumer limit. A NATS user
+  with restricted permissions needs publish access to `$JS.API.CONSUMER.DELETE.<stream>.*`.
 
 ### Changed
 

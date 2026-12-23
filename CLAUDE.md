@@ -106,7 +106,7 @@ The exceptions are `test/unit/statusHandling.test.ts` (for `handleStatus()`) and
 
 `useEphemeralConsumer()` (in `utils/useEphemeralConsumer.ts`) creates an ordered JetStream consumer via `js.consumers.get(stream, { filter_subjects: [...] })` — note `filter_subjects` (snake_case) is the correct `OrderedConsumerOptions` field, not `filterSubjects`. The public API accepts `filterSubjects` (camelCase) and maps it internally.
 
-The async message loop runs in a detached `async IIFE`. `handle.stop()` sets `stopped = true` and calls `messages.stop()` — the iterator will throw on its next iteration, which is caught and ignored. The `onDisconnect` callback is only fired when `stop()` is called before the consumer finds a matching message (i.e., the timer has not fired and `stopped` was false before the call).
+The async message loop runs in a detached `async IIFE`. `handle.stop()` sets `stopped = true`, calls `messages.stop()`, then deletes the server consumer (best effort; in that order, so the ordered consumer cannot recreate itself) — the iterator will throw on its next iteration, which is caught and ignored. The `onDisconnect` callback is only fired when `stop()` is called before the consumer finds a matching message (i.e., the timer has not fired and `stopped` was false before the call).
 
 ### Consumer loop
 

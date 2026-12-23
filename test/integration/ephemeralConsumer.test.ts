@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
 import { startNats, stopNats, type NatsTestContext } from './setup'
 import { jsPublish } from '../../src/runtime/server/utils/publish'
 import { useEphemeralConsumer } from '../../src/runtime/server/utils/useEphemeralConsumer'
@@ -129,6 +129,27 @@ describe('useEphemeralConsumer — timeout', () => {
     handle.stop()
 
     expect(timedOut).toBe(false)
+  })
+})
+
+describe('useEphemeralConsumer — server-side cleanup', () => {
+  const consumerCount = async () => (await ctx.jsm.streams.info('EPHEMERAL_TEST')).state.consumer_count
+  const untilCount = (n: number) => vi.waitFor(async () => expect(await consumerCount()).toBe(n), { timeout: 3_000 })
+
+  it.each(['match', 'timeout', 'stop'] as const)('deletes the consumer on %s', async (path) => {
+    await untilCount(0)
+    const handle = await useEphemeralConsumer({
+      stream: 'EPHEMERAL_TEST',
+      filterSubjects: [`ephemeral.cleanup.${path}`],
+      onMessage: () => true,
+      timeoutMs: path === 'timeout' ? 500 : 30_000,
+    })
+    expect(await consumerCount()).toBe(1)
+
+    if (path === 'match') await jsPublish('ephemeral.cleanup.match', { id: 'x' })
+    if (path === 'stop') handle.stop()
+    await untilCount(0)
+    handle.stop()
   })
 })
 
