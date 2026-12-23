@@ -34,7 +34,7 @@ A durable's config is **immutable**: changing `ackWait`, the filter or the deliv
 
 ## Consumer cap on NATS 2.15+
 
-A stream without its own `max_consumers` accepts 1,000 consumers by default from nats-server 2.15, existing streams included. Every `useEphemeralConsumer()` request counts as one, and keeps counting for about 5 minutes after it stops (the client's inactive threshold), so about 3 requests per second can hit `maximum consumers limit reached` (code 10026). `nats.streams` has no field for it: raise it with `useJetStreamManager().streams.update('ORDERS', { max_consumers: 5000 })`, or set `default_max_consumers` on the server.
+A stream without its own `max_consumers` accepts 1,000 consumers by default from nats-server 2.15, existing streams included. Every open `useEphemeralConsumer()` request counts as one, so a busy SSE endpoint can hit `maximum consumers limit reached` (code 10026). `nats.streams` has no field for it: raise it with `useJetStreamManager().streams.update('ORDERS', { max_consumers: 5000 })`, or set `default_max_consumers` on the server. The consumer is deleted when the request stops, which needs publish permission on `$JS.API.CONSUMER.DELETE.<stream>.*`; without it, stopped requests count for 5 more minutes.
 
 ## Credentials
 

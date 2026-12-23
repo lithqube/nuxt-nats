@@ -67,6 +67,9 @@ export async function useEphemeralConsumer(opts: EphemeralConsumerOptions): Prom
     if (stopped) return
     stopped = true
     messages.stop()
+    // Otherwise it counts toward the stream's consumer limit until its 5-minute inactive
+    // threshold. Best effort: that threshold still cleans up if the delete fails.
+    consumer.delete().catch(() => {})
   }
 
   const timer = setTimeout(async () => {

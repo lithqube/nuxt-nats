@@ -343,7 +343,7 @@ export default defineEventHandler(async (event) => {
 
 `handle.stop()` is idempotent — safe to call multiple times and from `onClosed`.
 
-**Each request is one consumer on the stream, and it stays there for about 5 minutes after it stops.** `handle.stop()`, a match and a timeout end the delivery, but the server removes the consumer only once its 5-minute inactive threshold passes. Size for the requests started in the last 5 minutes, not only the open ones: about 3 per second is enough to reach 1,000.
+**Each open request is one consumer on the stream.** A match, a timeout and `handle.stop()` all delete it from the server. The delete is best effort: if it fails, or the process dies first, the server removes the consumer after 5 minutes without activity. With restricted permissions, the NATS user needs to publish to `$JS.API.CONSUMER.DELETE.<stream>.*`; without that, stopped requests keep counting for those 5 minutes and each one logs a permissions error.
 
 From nats-server 2.15 a stream without its own `max_consumers` accepts 1,000 consumers by default, durables included; after that `useEphemeralConsumer()` rejects with `maximum consumers limit reached` (code 10026). This also applies to streams created before the upgrade. The `nats.streams` option has no field for it, so raise it on the live stream:
 
